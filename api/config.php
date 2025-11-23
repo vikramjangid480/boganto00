@@ -125,6 +125,7 @@ function uploadFile($file, $subfolder = '') {
 }
 
 // Helper function to convert relative image paths to full URLs
+// Dynamically determines the base URL from the current request
 function getFullImageUrl($imagePath) {
     if (!$imagePath) {
         return null;
@@ -135,10 +136,10 @@ function getFullImageUrl($imagePath) {
         return $imagePath;
     }
     
-    // Determine the appropriate base URL
-    $baseUrl = ($_SERVER['HTTP_HOST'] === 'localhost:8000')
-        ? 'http://localhost:8000'
-        : 'https://boganto.com';
+    // Dynamically determine the base URL from the current request
+    $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+    $baseUrl = $protocol . '://' . $host;
     
     // Remove leading slash if present (normalize to relative path)
     $imagePath = ltrim($imagePath, '/');
